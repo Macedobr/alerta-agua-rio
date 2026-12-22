@@ -39,7 +39,7 @@ DEFAULTS = {
         "idade_maxima_dias": 14,
         "queries": [
             "abastecimento água Santa Cruz Rio de Janeiro",
-            "falta de água Santa Cruz",
+            "falta de água Santa Cruz Zona Oeste Rio de Janeiro",
             "\"Águas do Rio\" Santa Cruz",
             "abastecimento Zona Oeste Rio de Janeiro",
             "Guandu abastecimento Rio de Janeiro",
