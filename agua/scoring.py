@@ -121,6 +121,23 @@ OUTROS_MUNICIPIOS = [
     "guapimirim", "niteroi", "sao goncalo", "marica", "itaborai",
 ]
 
+# Outras "Santa Cruz" e sinais de outros estados: Santa Cruz existe no RN, PE,
+# PB, ES, BA, GO, RS, SP e como bairro em várias capitais. Sem confirmação de
+# Rio/Zona Oeste, "santa cruz" sozinho NÃO pode gerar alerta.
+SANTA_CRUZ_OUTROS = [
+    "santa cruz rn", "santa cruz do capibaribe", "santa cruz da baixa verde",
+    "santa cruz do sul", "santa cruz das palmeiras", "santa cruz de goias",
+    "santa cruz de salinas", "santa cruz de minas", "santa cruz do escalvado",
+    "santa cruz do arari", "santa cruz do piaui", "santa cruz do xingu",
+    "santa cruz cabralia", "santa cruz monte castelo", "santa cruz da conceicao",
+    "santa cruz da esperanca", "santa cruz da vitoria", "santa cruz dos milagres",
+    "santa cruz do rio pardo", "santa cruz de la sierra", "santa cruz de tenerife",
+    "rio grande do norte", "pernambuco", "paraiba", "espirito santo",
+    "mato grosso do sul", "campo grande ms", "goias", "bahia", "ceara",
+    "caern", "compesa", "cagepa", "cesan", "embasa", "saneago", "corsan",
+    "sanesul", "caesb", "sanepar", "copasa", "casan", "agespisa",
+]
+
 # Notícia de obra/investimento: relevante, mas não é urgência.
 OBRA = ["investimento", "bilhoes", "nova estacao", "inaugura", "ampliacao", "entrega"]
 
@@ -155,6 +172,18 @@ def avaliar(titulo: str, resumo: str, fonte: str) -> dict | None:
     bairros = _tem(p, BAIRROS)
     baixada = _tem(p, BAIXADA)
     fora = _tem(p, OUTROS_MUNICIPIOS)
+    santa_outros = _tem(p, SANTA_CRUZ_OUTROS)
+    # "Santa Cruz" só é a da Zona Oeste se houver confirmação de Rio no texto
+    # (capital, Zona Oeste, Guandu, Baixada, bairro do entorno ou fonte
+    # oficial fluminense). Sem isso, trata como outra Santa Cruz e descarta.
+    entorno = [s for s in santa if s != "santa cruz"]
+    fonte_n_pre = norm(fonte)
+    oficial_pre = any(f in fonte_n_pre for f in FONTES_OFICIAIS)
+    confirma_rio = bool(capital or oeste or guandu or baixada or entorno or oficial_pre)
+    if santa_outros and not confirma_rio:
+        return None
+    if "santa cruz" in santa and not confirma_rio:
+        santa = entorno
 
     # Nada de Rio/Baixada/Guandu no texto? Não é do nosso público.
     if not (santa or oeste or guandu or capital or bairros or baixada):
