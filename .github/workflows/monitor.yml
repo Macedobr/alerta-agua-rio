@@ -2,9 +2,8 @@ name: Monitor de abastecimento
 
 on:
   schedule:
-    # A cada 10 minutos. O GitHub atrasa com frequência (5-15 min).
-    # Para tentar mais rápido, troque por "*/5 * * * *".
-    - cron: "*/10 * * * *"
+    # De hora em hora, no minuto 7. O GitHub pode atrasar alguns minutos.
+    - cron: "7 * * * *"
   workflow_dispatch: {}
 
 # Evita duas execuções simultâneas mexendo no mesmo banco.
