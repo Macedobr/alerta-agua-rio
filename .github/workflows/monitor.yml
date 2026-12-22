@@ -49,4 +49,14 @@ jobs:
           git config user.email "alerta-agua@users.noreply.github.com"
           git add data/agua.db docs/index.html
           git commit -m "atualiza: $(date -u +'%Y-%m-%d %H:%M UTC')"
-          git push
+          # Se outro commit entrou no main durante a execução, o push é
+          # recusado. Rebaseia sobre o main atual e tenta de novo.
+          for tentativa in 1 2 3; do
+            if git push; then
+              exit 0
+            fi
+            echo "Push recusado (tentativa $tentativa); atualizando com o main remoto..."
+            git pull --rebase origin main
+          done
+          echo "Não foi possível publicar após 3 tentativas."
+          exit 1
